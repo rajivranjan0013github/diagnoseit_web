@@ -32,6 +32,31 @@
     <!-- LCP Hero Image Preloads -->
     <link rel="preload" as="image" href="/basic-info.webp" type="image/webp" fetchpriority="high" />
     <link rel="preload" as="image" href="/basic-info-bg.webp" type="image/webp" fetchpriority="high" />
+    <!-- Instagram bio link: send mobile visitors from Instagram straight to the app store -->
+    <script>
+      (function () {
+        try {
+          if (location.pathname !== "/") return;
+          var ua = navigator.userAgent || "";
+          var fromInstagram = /Instagram/i.test(ua) || /instagram\.com/i.test(document.referrer || "");
+          if (!fromInstagram) return;
+          if (sessionStorage.getItem("di_store_redirected")) return; // only once, so "back" shows the site
+          sessionStorage.setItem("di_store_redirected", "1");
+
+          var IOS_ID = "6755348303";
+          var ANDROID_PKG = "com.thousandways.gtd";
+          var PLAY_WEB = "https://play.google.com/store/apps/details?id=" + ANDROID_PKG;
+
+          if (/android/i.test(ua)) {
+            location.href = "intent://details?id=" + ANDROID_PKG +
+              "#Intent;scheme=market;package=com.android.vending;S.browser_fallback_url=" +
+              encodeURIComponent(PLAY_WEB) + ";end";
+          } else if (/iphone|ipad|ipod/i.test(ua)) {
+            location.href = "itms-apps://apps.apple.com/app/id" + IOS_ID;
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
